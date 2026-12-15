@@ -19,36 +19,24 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Configurar Android SDK, NDK y CMake
-        uses: android-actions/setup-android@v4
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-            ndk;26.3.11579264
-            cmake;3.22.1
-
-      - name: Descargar Discord Social SDK (opcional si usas Secret DISCORD_SDK_ZIP_URL)
-        if: ${{ secrets.DISCORD_SDK_ZIP_URL != '' }}
+      - name: Instalar NDK y CMake
         run: |
-          curl -L "${{ secrets.DISCORD_SDK_ZIP_URL }}" -o discord_sdk.zip
-          mkdir -p /tmp/discord_sdk app/libs app/src/main/cpp/discord_social_sdk
-          unzip -q discord_sdk.zip -d /tmp/discord_sdk
-          find /tmp/discord_sdk -name "*.aar" -exec cp {} app/libs/ \;
-          SDK_ROOT=$(dirname "$(find /tmp/discord_sdk -name "discordpp.h" | head -n 1)")
-          cp -r "$SDK_ROOT/.."/* app/src/main/cpp/discord_social_sdk/
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;26.3.11579264" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Verificar que el Discord Social SDK esté presente
+      - name: Descargar Discord Social SDK (opcional)
+        env:
+          DISCORD_SDK_ZIP_URL: ${{ secrets.DISCORD_SDK_ZIP_URL }}
         run: |
-          if [ ! -f app/src/main/cpp/discord_social_sdk/include/discordpp.h ]; then
-            echo "ERROR: Falta app/src/main/cpp/discord_social_sdk/include/discordpp.h"
-            echo "Sube la carpeta discord_social_sdk al repo o configura el Secret DISCORD_SDK_ZIP_URL."
-            exit 1
-          fi
-          if ! ls app/libs/*.aar 1> /dev/null 2>&1; then
-            echo "ERROR: Falta el archivo .aar del Discord Social SDK en app/libs/"
-            exit 1
+          if [ -n "$DISCORD_SDK_ZIP_URL" ]; then
+            curl -L "$DISCORD_SDK_ZIP_URL" -o discord_sdk.zip
+            mkdir -p /tmp/discord_sdk app/libs app/src/main/cpp/discord_social_sdk
+            unzip -q discord_sdk.zip -d /tmp/discord_sdk
+            find /tmp/discord_sdk -name "*.aar" -exec cp {} app/libs/ \;
+            SDK_ROOT=$(dirname "$(find /tmp/discord_sdk -name "discordpp.h" | head -n 1)")
+            cp -r "$SDK_ROOT/.."/* app/src/main/cpp/discord_social_sdk/
+          else
+            echo "No hay Secret DISCORD_SDK_ZIP_URL, se usa el SDK del repo."
           fi
 
       - name: Configurar Gradle 8.9
