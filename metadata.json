@@ -1,0 +1,6 @@
+{
+  "name": "BO2 Launcher Studio",
+  "description": "Configurador y generador de proyecto Android (Kotlin + Discord Social SDK) con auto-lanzamiento y Rich Presence para el port nativo de Black Ops 2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
