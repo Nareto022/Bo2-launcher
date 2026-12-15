@@ -74,6 +74,7 @@ include(":app")
 android {
     namespace = "${escapeKotlinString(pkg)}"
     compileSdk = 35
+    ndkVersion = "26.3.11579264"
 
     defaultConfig {
         applicationId = "${escapeKotlinString(pkg)}"
