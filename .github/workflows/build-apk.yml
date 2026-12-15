@@ -26,10 +26,14 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "ndk;26.3.11579264" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Descargar Discord Social SDK (opcional)
+         - name: Descargar Discord Social SDK (opcional)
         env:
           DISCORD_SDK_ZIP_URL: ${{ secrets.DISCORD_SDK_ZIP_URL }}
         run: |
-          if [ -n "$DISCORD_SDK_ZIP_URL" ]; then
-            curl -L "$DISCORD_SDK_ZIP_URL" -o discord_sdk.zip
-            mkdir -p /tmp/discord_sdk app/libs app/src/main/cpp/discord
+          [ -z "$DISCORD_SDK_ZIP_URL" ] && echo "Sin Secret, se usa el SDK del repo" && exit 0
+          curl -L "$DISCORD_SDK_ZIP_URL" -o discord_sdk.zip
+          mkdir -p /tmp/discord_sdk app/libs app/src/main/cpp/discord_social_sdk
+          unzip -q discord_sdk.zip -d /tmp/discord_sdk
+          find /tmp/discord_sdk -name "*.aar" -exec cp {} app/libs/ \;
+          SDK_ROOT=$(dirname "$(find /tmp/discord_sdk -name "discordpp.h" | head -n 1)")
+          cp -r "$SDK_ROOT/.."/* app/src/main/cpp/discord_social_sdk/
