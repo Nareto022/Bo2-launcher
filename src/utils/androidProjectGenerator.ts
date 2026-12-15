@@ -791,11 +791,15 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Configurar Android SDK y NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Instalar NDK y CMake necesarios para Discord Social SDK
-        run: sdkmanager "ndk;26.3.11579264" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+      - name: Configurar Android SDK, NDK y CMake
+        uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+            ndk;26.3.11579264
+            cmake;3.22.1
 
       - name: Descargar Discord Social SDK (opcional si usas Secret DISCORD_SDK_ZIP_URL)
         if: \${{ secrets.DISCORD_SDK_ZIP_URL != '' }}
