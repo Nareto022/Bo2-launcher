@@ -19,11 +19,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Configurar Android SDK y NDK
-        uses: android-actions/setup-android@v3
-
       - name: Instalar NDK y CMake necesarios para Discord Social SDK
-        run: sdkmanager "ndk;26.3.11579264" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;26.3.11579264" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Descargar Discord Social SDK (opcional si usas Secret DISCORD_SDK_ZIP_URL)
         env:
@@ -44,7 +43,6 @@ jobs:
         run: |
           if [ ! -f app/src/main/cpp/discord_social_sdk/include/discordpp.h ]; then
             echo "ERROR: Falta app/src/main/cpp/discord_social_sdk/include/discordpp.h"
-            echo "Sube la carpeta discord_social_sdk al repo o configura el Secret DISCORD_SDK_ZIP_URL."
             exit 1
           fi
           if ! ls app/libs/*.aar 1> /dev/null 2>&1; then
